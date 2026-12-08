@@ -21,11 +21,15 @@ Course project for *Signalling and Management Systems*. The use case is a Raspbe
 
 **1. Model (`coap_sim.py`).** 10 nodes send one reading per hour for a year (87,600 readings per point). Every frame, request or ACK, is lost independently with probability *p* from 0 to 30%. CON uses the RFC 7252 defaults: ACK_TIMEOUT 2 s, ACK_RANDOM_FACTOR 1.5, MAX_RETRANSMIT 4. The results agree with the closed-form solution:
 
-- P(NON delivered) = 1 − p
-- P(CON delivered) = 1 − p⁵
-- E[CON sends] = Σ_{k=0..4} (1 − (1 − p)²)^k
+```math
+P_{\mathrm{NON}} = 1 - p, \qquad P_{\mathrm{CON}} = 1 - p^{5}
+```
 
-**2. Experiment (`coap_experiment.py`).** The same scenario runs on real CoAP code. 10 aiocoap clients send 50 readings each to an aiocoap server through a UDP proxy that drops every datagram with probability *p*. The server counts unique readings and the proxy counts frames in both directions. Everything runs on one machine over localhost.
+```math
+E[\mathrm{sends}_{\mathrm{CON}}] = \sum_{k=0}^{4} \left(1 - (1-p)^{2}\right)^{k}
+```
+
+**2. Experiment (`coap_experiment.py`).** The same scenario runs on real CoAP code. 10 aiocoap clients send 50 readings each to an aiocoap server through a UDP proxy that drops every datagram with probability *p*. The server counts unique readings, and the proxy counts frames in both directions. Everything runs on one machine over localhost.
 
 ## Results
 
@@ -40,7 +44,7 @@ Model vs. real CoAP stack (500 readings per emulated point):
 | 10% | 1.232 | 1.254 | 100.0% | 100.0% | 90.1% | 88.8% |
 | 20% | 1.557 | 1.572 | 99.97% | 99.8% | 80.0% | 78.6% |
 
-The real stack needed within 2% of the sends the model predicts. It lost 1 CON reading out of 1,500, which is a plausible chance outcome at p = 20% for a sample this size. Raw data: [`results/`](results/). Full write-up: [`docs/Report_CoAP_over_BLE.pdf`](docs/Report_CoAP_over_BLE.pdf).
+The real stack needed within 2% of the sends the model predicts. It lost 1 CON reading out of 1,500, which is a plausible chance outcome at p = 20% for a sample this size. Raw data: [`results/`](results/).
 
 ## How to run
 
@@ -71,7 +75,6 @@ plots.py              figures from the model results
 coap_experiment.py    aiocoap server + clients + lossy UDP proxy
 results/              CSV results of the model and the experiment
 figures/              charts and the CON/NON sequence diagram
-docs/                 project report (PDF)
 ```
 
 ## License
